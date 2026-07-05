@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel>
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <!-- WAF present — good -->
+    <mxCell id="waf" value="WAF" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;" vertex="1" parent="1">
+      <mxGeometry x="40" y="180" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- ALB — HTTPS frontend, good -->
+    <mxCell id="alb" value="Application Load Balancer" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elb;" vertex="1" parent="1">
+      <mxGeometry x="200" y="180" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Private subnet -->
+    <mxCell id="priv-subnet" value="Private Subnet" vertex="1" parent="1">
+      <mxGeometry x="340" y="120" width="200" height="200" as="geometry"/>
+    </mxCell>
+
+    <!-- EC2 in private subnet — good -->
+    <mxCell id="ec2" value="EC2 App Server" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="priv-subnet">
+      <mxGeometry x="60" y="60" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- RDS encrypted private — good -->
+    <mxCell id="rds" value="RDS-Encrypted" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" vertex="1" parent="1">
+      <mxGeometry x="600" y="180" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- S3 — unencrypted (bad) -->
+    <mxCell id="s3" value="S3-Unencrypted" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="600" y="340" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- ElastiCache — no encryption -->
+    <mxCell id="cache" value="ElastiCache" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache;" vertex="1" parent="1">
+      <mxGeometry x="600" y="40" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Internet -->
+    <mxCell id="inet" value="Internet" style="shape=mxgraph.aws4.internet_alt1;" vertex="1" parent="1">
+      <mxGeometry x="0" y="360" width="78" height="60" as="geometry"/>
+    </mxCell>
+
+    <!-- Good edges (HTTPS/TLS) -->
+    <mxCell id="e1" value="HTTPS:443" edge="1" source="inet" target="waf" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e2" value="HTTPS:443" edge="1" source="waf" target="alb" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e3" value="HTTPS" edge="1" source="alb" target="ec2" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e4" value="JDBC+TLS" edge="1" source="ec2" target="rds" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+
+    <!-- Bad edges (HTTP / unencrypted) -->
+    <mxCell id="e5" value="HTTP" edge="1" source="ec2" target="s3" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e6" value="TCP" edge="1" source="ec2" target="cache" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

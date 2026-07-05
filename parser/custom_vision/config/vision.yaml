@@ -1,0 +1,15 @@
+# ArchGuard Vision Parser Configuration
+node_merge_distance: 50
+node_merge_iou: 0.0
+ocr_confidence_threshold: 50
+boundary_label_distance: 120
+edge_gap: 3
+confidence_penalty: 0.6
+min_node_confidence: 0.4
+min_ocr_length: 3
+edge_repair_max_dist: 15.0
+confidence_weights:
+  template: 0.45
+  ocr: 0.25
+  validation: 0.20
+  cluster: 0.10

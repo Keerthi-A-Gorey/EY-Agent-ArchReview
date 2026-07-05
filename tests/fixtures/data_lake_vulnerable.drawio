@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="UMxUedCkCra9-suHe0Wi" name="Page-1">
+    <mxGraphModel dx="964" dy="633" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="inet" parent="1" style="shape=mxgraph.aws4.internet_alt1;" value="Internet" vertex="1">
+          <mxGeometry height="60" width="78" x="20" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="ec2-ingest" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" value="EC2 Ingest Server" vertex="1">
+          <mxGeometry height="78" width="78" x="180" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-raw" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="S3-Raw-Public" vertex="1">
+          <mxGeometry height="78" width="78" x="360" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-processed" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="S3-Processed-Public" vertex="1">
+          <mxGeometry height="78" width="78" x="360" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="s3-archive" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" value="S3-Archive-Unencrypted" vertex="1">
+          <mxGeometry height="78" width="78" x="360" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="glue" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.glue;" value="Glue ETL" vertex="1">
+          <mxGeometry height="78" width="78" x="540" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="athena" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.athena;" value="Athena" vertex="1">
+          <mxGeometry height="78" width="78" x="540" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="rds" parent="1" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" value="RDS-Public-Reporting" vertex="1">
+          <mxGeometry height="78" width="78" x="720" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="inet" target="ec2-ingest" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="ec2-ingest" target="s3-raw" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="s3-raw" target="glue" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="glue" target="s3-processed" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="s3-processed" target="athena" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="s3-processed" target="s3-archive" value="HTTP">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="inet" target="rds" value="MySQL:3306">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,29 @@
+scoring:
+  deductions:
+    CRITICAL: 30
+    HIGH: 15
+    MEDIUM: 7
+    LOW: 2
+    INFO: 0
+
+  domain_weights:
+    security: 0.35
+    reliability: 0.25
+    performance: 0.15
+    cost: 0.10
+    operational_excellence: 0.10
+    sustainability: 0.05
+
+verdict_thresholds:
+  PASS:
+    min_score: 80
+    allow_critical: false
+    allow_high: false
+  PASS_WITH_CONDITIONS:
+    min_score: 60
+    allow_critical: false
+    allow_high: true
+  FAIL:
+    # Any CRITICAL finding, or score < 60
+    any_critical: true
+    min_score_for_pass: 60

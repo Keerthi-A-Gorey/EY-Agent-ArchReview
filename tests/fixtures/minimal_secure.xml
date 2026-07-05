@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel>
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <!-- Minimal 2-tier: ALB → EC2, all HTTPS, private subnet -->
+    <mxCell id="vpc" value="VPC" vertex="1" parent="1">
+      <mxGeometry x="160" y="80" width="340" height="220" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="alb" value="Application Load Balancer" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elb;" vertex="1" parent="vpc">
+      <mxGeometry x="40" y="70" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="ec2" value="EC2 Web Server" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="vpc">
+      <mxGeometry x="220" y="70" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Internet -->
+    <mxCell id="inet" value="Internet" style="shape=mxgraph.aws4.internet_alt1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="170" width="78" height="60" as="geometry"/>
+    </mxCell>
+
+    <mxCell id="e1" value="HTTPS:443" edge="1" source="inet" target="alb" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e2" value="HTTPS" edge="1" source="alb" target="ec2" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel>
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <!-- Worst-case: everything public, no encryption anywhere, no WAF -->
+    <mxCell id="inet" value="Internet" style="shape=mxgraph.aws4.internet_alt1;" vertex="1" parent="1">
+      <mxGeometry x="20" y="240" width="78" height="60" as="geometry"/>
+    </mxCell>
+
+    <!-- EC2 directly on internet -->
+    <mxCell id="ec2" value="EC2 Web Server" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;" vertex="1" parent="1">
+      <mxGeometry x="200" y="160" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- RDS directly on internet — critical -->
+    <mxCell id="rds" value="RDS-Public" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.rds;" vertex="1" parent="1">
+      <mxGeometry x="400" y="80" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- DynamoDB public -->
+    <mxCell id="dynamo" value="DynamoDB-Public" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="1">
+      <mxGeometry x="400" y="200" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- S3 public unencrypted -->
+    <mxCell id="s3" value="S3-Unencrypted" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="400" y="320" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- ElastiCache public -->
+    <mxCell id="cache" value="ElastiCache-Public" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.elasticache;" vertex="1" parent="1">
+      <mxGeometry x="600" y="80" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Lambda no IAM -->
+    <mxCell id="lambda" value="Lambda-NoIAM" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+      <mxGeometry x="600" y="200" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- All HTTP — no encryption -->
+    <mxCell id="e1" value="HTTP" edge="1" source="inet" target="ec2" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e2" value="MySQL:3306" edge="1" source="inet" target="rds" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e3" value="HTTP" edge="1" source="ec2" target="rds" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e4" value="HTTP" edge="1" source="ec2" target="dynamo" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e5" value="HTTP" edge="1" source="ec2" target="s3" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e6" value="HTTP" edge="1" source="ec2" target="lambda" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e7" value="TCP" edge="1" source="lambda" target="cache" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e8" value="HTTP" edge="1" source="inet" target="s3" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE / Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Project specific
+storage/
+.system_generated/
+*.log
+.env
+.env.*
+!.env.example
+.gemini/

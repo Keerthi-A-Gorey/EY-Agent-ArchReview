@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxGraphModel>
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+
+    <!-- API Gateway - public, no WAF -->
+    <mxCell id="apigw" value="API Gateway" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" vertex="1" parent="1">
+      <mxGeometry x="180" y="80" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Lambda Auth - no IAM role defined -->
+    <mxCell id="lambda-auth" value="Lambda Auth" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+      <mxGeometry x="360" y="40" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Lambda Orders - no IAM role -->
+    <mxCell id="lambda-orders" value="Lambda Orders" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+      <mxGeometry x="360" y="160" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Lambda Notifications -->
+    <mxCell id="lambda-notify" value="Lambda Notifications" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="1">
+      <mxGeometry x="360" y="280" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- DynamoDB - unencrypted -->
+    <mxCell id="dynamo" value="DynamoDB-Unencrypted" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="1">
+      <mxGeometry x="560" y="160" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- SQS - no encryption -->
+    <mxCell id="sqs" value="SQS Queue" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sqs;" vertex="1" parent="1">
+      <mxGeometry x="560" y="280" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- S3 logs - public -->
+    <mxCell id="s3-logs" value="S3-Public-Logs" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="1">
+      <mxGeometry x="560" y="40" width="78" height="78" as="geometry"/>
+    </mxCell>
+
+    <!-- Internet -->
+    <mxCell id="inet" value="Internet" style="shape=mxgraph.aws4.internet_alt1;" vertex="1" parent="1">
+      <mxGeometry x="40" y="100" width="78" height="60" as="geometry"/>
+    </mxCell>
+
+    <!-- Edges: all HTTP (unencrypted) -->
+    <mxCell id="e1" value="HTTP" edge="1" source="inet" target="apigw" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e2" value="HTTP" edge="1" source="apigw" target="lambda-auth" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e3" value="HTTP" edge="1" source="apigw" target="lambda-orders" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e4" value="HTTP" edge="1" source="apigw" target="lambda-notify" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e5" value="HTTP" edge="1" source="lambda-orders" target="dynamo" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e6" value="HTTP" edge="1" source="lambda-notify" target="sqs" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e7" value="HTTP" edge="1" source="lambda-auth" target="s3-logs" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

@@ -1,0 +1,16 @@
+pack_id: aws_well_architected
+version: "2026.05"
+name: "AWS Well-Architected Framework"
+description: >
+  Rule pack covering the six pillars of the AWS Well-Architected Framework.
+  References AWS WAF whitepapers and the Well-Architected Tool best practices.
+pillars:
+  - security
+  - reliability
+  - performance_efficiency
+  - cost_optimization
+  - operational_excellence
+  - sustainability
+rule_files:
+  - security.yaml
+framework_url: "https://aws.amazon.com/architecture/well-architected/"

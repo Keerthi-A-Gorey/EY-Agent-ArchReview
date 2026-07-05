@@ -1,0 +1,21 @@
+archguard:
+  version: "0.1.0"
+  log_level: "INFO"
+
+llm:
+  provider: "anthropic"
+  model: "claude-sonnet-4-6"
+  max_tokens_per_call: 4096
+  budget_tokens_per_review: 50000
+  temperature: 0.0
+
+rule_packs:
+  - aws_well_architected
+
+scoring:
+  weights_file: "config/weights.yaml"
+
+reporting:
+  output_format: "json"   # json | text
+  include_evidence: true
+  include_controls: true

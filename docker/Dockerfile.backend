@@ -1,0 +1,38 @@
+FROM python:3.11-slim
+
+WORKDIR /workspace
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy and install python dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy all application folders
+COPY backend/ backend/
+COPY api/ api/
+COPY database/ database/
+COPY tracking/ tracking/
+COPY analytics/ analytics/
+COPY common/ common/
+COPY llm/ llm/
+COPY ontology/ ontology/
+COPY orchestrator/ orchestrator/
+COPY parser/ parser/
+COPY agents/ agents/
+COPY reporting/ reporting/
+COPY scoring/ scoring/
+COPY rule_packs/ rule_packs/
+COPY config/ config/
+COPY cli.py cli.py
+
+# Set Python path to find modules correctly
+ENV PYTHONPATH=/workspace
+
+EXPOSE 8000
+
+# Run unified backend server
+CMD ["python", "backend/server.py"]

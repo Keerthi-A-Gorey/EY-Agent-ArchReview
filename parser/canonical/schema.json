@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CanonicalModel",
+  "type": "object",
+  "required": ["nodes", "edges", "boundaries", "unknowns"],
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "type"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["compute", "storage", "datastore", "network", "identity", "queue", "external", "managed-service", "unknown"]
+          },
+          "aws_service": { "type": ["string", "null"] },
+          "encryption_at_rest": { "type": ["boolean", "null"] },
+          "public_exposure": { "type": ["boolean", "null"] },
+          "multi_az": { "type": ["boolean", "null"] },
+          "iam_role": { "type": ["string", "null"] },
+          "data_classification_handled": { "type": ["string", "null"] },
+          "region": { "type": ["string", "null"] },
+          "account": { "type": ["string", "null"] },
+          "config": { "type": "object" },
+          "extraction_confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target"],
+        "properties": {
+          "id": { "type": "string" },
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "direction": { "type": "string", "enum": ["unidirectional", "bidirectional"] },
+          "protocol": { "type": ["string", "null"] },
+          "port": { "type": ["integer", "null"] },
+          "encryption_in_transit": { "type": ["boolean", "null"] },
+          "auth_mechanism": { "type": ["string", "null"] },
+          "data_classification": { "type": ["string", "null"] },
+          "is_cross_account": { "type": "boolean" },
+          "is_cross_region": { "type": "boolean" },
+          "is_egress_to_internet": { "type": "boolean" }
+        }
+      }
+    },
+    "boundaries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "type"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["vpc", "subnet", "security_group", "account", "region"]
+          },
+          "contains": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component_id", "attribute", "source"],
+        "properties": {
+          "component_id": { "type": "string" },
+          "attribute": { "type": "string" },
+          "source": { "type": "string" }
+        }
+      }
+    },
+    "extraction_confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "input_type": { "type": "string" }
+  }
+}

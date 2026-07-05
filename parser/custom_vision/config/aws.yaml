@@ -1,0 +1,77 @@
+# Pluggable AWS Provider Config
+provider: aws
+vocabulary:
+  - ec2
+  - rds
+  - route53
+  - cloudfront
+  - elb
+  - alb
+  - lambda
+  - iam
+  - vpc
+  - subnet
+  - s3
+  - sns
+  - ses
+  - cloudwatch
+  - cloudtrail
+  - dynamodb
+  - elasticache
+  - redshift
+  - kinesis
+  - eks
+  - ecs
+  - apigateway
+synonyms:
+  amazon relational database service: Amazon RDS
+  relational database service: Amazon RDS
+  elastic load balancer: ELB
+  elastic load balancing: ELB
+  elastic load balancer (elb): ELB
+  app tier: Application Tier
+  auto scaling group: ASG
+service_mappings:
+  web server: ec2
+  app server: ec2
+  user database: rds
+  database: rds
+  db instance: rds
+  simple storage service: s3
+  asset storage: s3
+  storage: s3
+  bucket: s3
+  elastic compute cloud: ec2
+  route 53: route53
+  load balancer: elb
+  application load balancer: alb
+  lambda function: lambda
+  simple notification service: sns
+  simple queue service: sqs
+  simple email service: ses
+  cloudwatch alarm: cloudwatch
+  elastic container service: ecs
+  elastic kubernetes service: eks
+  api gateway: apigateway
+service_types:
+  ec2: compute
+  lambda: compute
+  rds: database
+  dynamodb: database
+  s3: storage
+  vpc: network
+  route53: network
+  elb: network
+  cloudfront: network
+  apigateway: network
+  elasticache: database
+  cloudwatch: network
+  sns: network
+  ses: network
+  eks: compute
+  ecs: compute
+  iam: network
+  redshift: database
+  kinesis: network
+  cloudtrail: network
+  alb: network
