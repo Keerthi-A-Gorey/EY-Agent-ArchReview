@@ -1,0 +1,75 @@
+pack_id: hipaa.security
+version: "2026.05"
+pillar: compliance
+framework: "HIPAA Security Rule (45 CFR §164.312)"
+rules:
+  - id: HIPAA-164.312-a2iv
+    title: "ePHI datastores must not be publicly accessible"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: public_exposure
+    check_node_types: [datastore, storage]
+    condition: "must be false"
+    evidence_template: "Node {node_id} ({label}) storing ePHI has public_exposure={value}"
+    recommendation: "Remove public accessibility from any datastore/storage handling ePHI. Place it in a private subnet with access limited to authorized application tiers only."
+    reference: "45 CFR §164.312(a)(1) — Access Control"
+    controls: ["HIPAA-164.312(a)(1)"]
+
+  - id: HIPAA-164.312-a2iv-enc
+    title: "ePHI at rest must be encrypted"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: encryption_at_rest
+    check_node_types: [datastore, storage]
+    condition: "must be true"
+    evidence_template: "Node {node_id} ({label}) has encryption_at_rest={value} — ePHI at rest must be encrypted"
+    recommendation: "Enable encryption at rest (e.g. AWS KMS) on every datastore or storage resource that may hold ePHI."
+    reference: "45 CFR §164.312(a)(2)(iv) — Encryption and Decryption"
+    controls: ["HIPAA-164.312(a)(2)(iv)"]
+
+  - id: HIPAA-164.312-e1
+    title: "ePHI in transit must be encrypted"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: encryption_in_transit
+    check_edge_types: [all]
+    condition: "must be true"
+    evidence_template: "Edge {edge_id} ({source} → {target}) has encryption_in_transit={value} — ePHI in transit must be encrypted"
+    recommendation: "Enforce TLS/HTTPS on every connection that may carry ePHI."
+    reference: "45 CFR §164.312(e)(1) — Transmission Security"
+    controls: ["HIPAA-164.312(e)(1)"]
+
+  - id: HIPAA-164.312-a1
+    title: "No direct internet path to an ePHI datastore"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: internet_to_datastore
+    condition: "internet must not connect directly to datastore"
+    evidence_template: "Direct internet path to ePHI datastore: {source} → {target}"
+    recommendation: "Remove the direct internet→database path; route through an authenticated application tier."
+    reference: "45 CFR §164.312(a)(1) — Access Control"
+    controls: ["HIPAA-164.312(a)(1)"]
+
+  - id: HIPAA-164.312-a2i
+    title: "Compute accessing ePHI must have a scoped IAM role"
+    severity: HIGH
+    check_type: deterministic
+    check_attribute: iam_role
+    check_node_types: [compute]
+    condition: "must not be null"
+    evidence_template: "Node {node_id} ({label}) has no IAM role — unique user identification cannot be enforced"
+    recommendation: "Assign a scoped IAM role to every compute resource that may access ePHI, instead of relying on static/shared credentials."
+    reference: "45 CFR §164.312(a)(2)(i) — Unique User Identification"
+    controls: ["HIPAA-164.312(a)(2)(i)"]
+
+  - id: HIPAA-164.312-c1
+    title: "ePHI datastores must sit inside a defined network boundary"
+    severity: HIGH
+    check_type: deterministic
+    check_attribute: boundary_membership
+    check_node_types: [datastore]
+    condition: "must be within a boundary"
+    evidence_template: "Node {node_id} ({label}) is not inside any network boundary (VPC/subnet)"
+    recommendation: "Place the datastore inside a VPC/subnet boundary to support integrity controls and network segmentation."
+    reference: "45 CFR §164.312(c)(1) — Integrity"
+    controls: ["HIPAA-164.312(c)(1)"]

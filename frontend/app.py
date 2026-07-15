@@ -8,6 +8,7 @@ import uuid
 import hashlib
 import time
 import contextlib
+from typing import Optional
 from datetime import datetime, date
 from collections import Counter
 from pathlib import Path
@@ -29,6 +30,7 @@ from orchestrator.graph import build_graph
 from orchestrator.state import ArchGuardState
 from llm.client import LLMClient
 from tracking.comparison.comparator import ArchitectureComparator
+from common.config import list_available_rule_packs
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -369,7 +371,12 @@ _DEMO_SECURE_RESPONSE = json.dumps({
     ],
 })
 
-def run_review_local(diagram_bytes: bytes, filename: str) -> dict:
+def run_review_local(
+    diagram_bytes: bytes,
+    filename: str,
+    rule_pack_ids: Optional[list] = None,
+    custom_rules: Optional[list] = None,
+) -> dict:
     ext = Path(filename).suffix.lower()
     with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as f:
         f.write(diagram_bytes)
@@ -385,12 +392,16 @@ def run_review_local(diagram_bytes: bytes, filename: str) -> dict:
     else:
         llm_client = LLMClient.create_mock(response="[]")
 
+    from common.config import load_config
+    config = load_config(pack_ids=rule_pack_ids, custom_rules=custom_rules)
+
     graph = build_graph()
     initial: ArchGuardState = {
         "input_path": tmp_path,
         "diagram_path": tmp_path,
         "compliance_profile": "default",
         "llm_client": llm_client,
+        "config": config,
         "canonical_model": None,
         "findings": [],
         "all_findings": [],
@@ -417,7 +428,7 @@ def run_review_local(diagram_bytes: bytes, filename: str) -> dict:
         if k == "scoring_result" and v is not None:
             serialised["verdict"] = v.verdict.value if hasattr(v.verdict, "value") else str(v.verdict)
             serialised["score"] = float(v.score)
-            serialised["scores"] = v.scores
+            serialised["scores"] = v.deductions
             continue
         if k == "deduplicated_findings":
             serialised["findings"] = [
@@ -444,7 +455,7 @@ def run_review_local(diagram_bytes: bytes, filename: str) -> dict:
         if sr:
             serialised["verdict"] = sr.verdict.value if hasattr(sr.verdict, "value") else str(sr.verdict)
             serialised["score"] = float(sr.score)
-            serialised["scores"] = sr.scores
+            serialised["scores"] = sr.deductions
             
     if "findings" not in serialised:
         serialised["findings"] = []
@@ -743,9 +754,14 @@ try:
         
             st.write("Link this design to an existing project scope or start a one one.")
         
-            # Initialize session state keys for the inputs if not present
-            if "proj_context" not in st.session_state:
-                st.session_state.proj_context = "Choose Existing Project" if proj_names else "Start New Project"
+            # Initialize session state keys for the inputs if not present, and re-sync
+            # the smart default whenever project availability flips (e.g. the user's
+            # first visit had no projects yet, but one now exists after creating it) —
+            # otherwise the radio silently keeps showing the New Project fields forever.
+            has_projects = bool(proj_names)
+            if "proj_context" not in st.session_state or st.session_state.get("_proj_context_has_projects") != has_projects:
+                st.session_state.proj_context = "Choose Existing Project" if has_projects else "Start New Project"
+            st.session_state["_proj_context_has_projects"] = has_projects
             
             if proj_names:
                 selected_project_type = st.radio("Project Context", ["Choose Existing Project", "Start New Project"], horizontal=True, key="proj_context")
@@ -806,7 +822,56 @@ try:
                     st.success("Format matches specification \u2705")
                 
                 st.success(f"File loaded: **{uploaded_file.name}** ({len(uploaded_file.getvalue()):,} bytes)")
-            
+
+                # ── Compliance rule packs ─────────────────────────────────
+                st.markdown("#### \U0001f4cb Compliance Rule Packs")
+                available_packs = list_available_rule_packs()
+                pack_labels = {p["pack_id"]: p["name"] for p in available_packs}
+                selected_pack_ids = st.multiselect(
+                    "Test the architecture against:",
+                    options=list(pack_labels.keys()),
+                    default=["aws_well_architected"],
+                    format_func=lambda pid: pack_labels.get(pid, pid),
+                    key="selected_rule_packs",
+                    help="AWS Well-Architected is the baseline check. Add HIPAA / RBI to also test against those compliance frameworks.",
+                )
+
+                # ── Custom policies ───────────────────────────────────────
+                if "custom_policies" not in st.session_state:
+                    st.session_state.custom_policies = []
+
+                with st.expander("➕ Custom Policies", expanded=False):
+                    st.caption(
+                        "Write any policy in plain English — an AI reviewer checks the architecture "
+                        "against it. Requires ANTHROPIC_API_KEY to be set; without it these policies "
+                        "are skipped."
+                    )
+                    with st.form("add_custom_policy", clear_on_submit=True):
+                        c_title = st.text_input("Policy title", placeholder="e.g. Lambda functions must have a DLQ")
+                        c_policy_text = st.text_area(
+                            "Policy",
+                            placeholder="Describe the rule the architecture must satisfy, e.g. "
+                                        "\"Every database must sit behind an application load balancer, "
+                                        "never receive traffic directly from the internet.\"",
+                        )
+                        c_severity = st.selectbox("Severity", ["CRITICAL", "HIGH", "MEDIUM", "LOW"])
+                        c_recommendation = st.text_area("Recommendation (shown when this policy fails)")
+                        if st.form_submit_button("Add Policy") and c_title and c_policy_text:
+                            st.session_state.custom_policies.append({
+                                "id": f"CUSTOM-{len(st.session_state.custom_policies) + 1}",
+                                "title": c_title,
+                                "policy_text": c_policy_text,
+                                "severity": c_severity,
+                                "recommendation": c_recommendation,
+                            })
+
+                    for i, p in enumerate(st.session_state.custom_policies):
+                        cols = st.columns([5, 1])
+                        cols[0].write(f"**{p['id']}** — {p['title']} ({p['severity']}): {p['policy_text']}")
+                        if cols[1].button("Remove", key=f"rm_custom_{i}"):
+                            st.session_state.custom_policies.pop(i)
+                            st.rerun()
+
                 # Initialize pipeline_error in session_state if not present
                 if "pipeline_error" not in st.session_state:
                     st.session_state.pipeline_error = None
@@ -868,7 +933,21 @@ try:
                         
                         diagram_bytes = uploaded_file.getvalue()
                         filename = uploaded_file.name
-                    
+
+                        custom_rules = [
+                            {
+                                "id": p["id"],
+                                "title": p["title"],
+                                "severity": p["severity"],
+                                "check_type": "llm_custom",
+                                "policy_text": p["policy_text"],
+                                "recommendation": p.get("recommendation", ""),
+                                "reference": "Custom Policy",
+                                "controls": [p["id"]],
+                            }
+                            for p in st.session_state.get("custom_policies", [])
+                        ]
+
                         # 1. Pipeline execution: Run locally or call API depending on health
                         if is_api_online:
                             url = f"{BACKEND_URL}/reviews"
@@ -876,7 +955,9 @@ try:
                             data = {
                                 "project_name": arch["project_name"],
                                 "uploaded_by": arch["owner"],
-                                "compliance_profile": "default"
+                                "compliance_profile": "default",
+                                "rule_pack_ids": ",".join(selected_pack_ids),
+                                "custom_rules": json.dumps(custom_rules),
                             }
                             res = httpx.post(url, files=files, data=data, timeout=30.0)
                             if res.status_code == 201:
@@ -896,7 +977,7 @@ try:
                         else:
                             # FALLBACK: Execute locally in-process when API is down
                             try:
-                                result = run_review_local(diagram_bytes, filename)
+                                result = run_review_local(diagram_bytes, filename, selected_pack_ids, custom_rules)
                             except Exception as parse_err:
                                 err_str = str(parse_err).lower()
                                 if "xml" in err_str or "syntax" in err_str or "parse" in err_str or "corrupt" in err_str:

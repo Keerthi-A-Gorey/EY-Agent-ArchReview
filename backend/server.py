@@ -152,7 +152,9 @@ async def create_review(
     diagram: UploadFile = File(..., description="draw.io (.drawio, .xml) or image (.png, .jpg) file"),
     compliance_profile: Optional[str] = Form("default"),
     project_name: Optional[str] = Form("Default Project"),
-    uploaded_by: Optional[str] = Form("API Client")
+    uploaded_by: Optional[str] = Form("API Client"),
+    rule_pack_ids: Optional[str] = Form(None, description="Comma-separated rule pack ids, e.g. 'aws_well_architected,hipaa'"),
+    custom_rules: Optional[str] = Form(None, description="JSON list of custom policy rule dicts"),
 ) -> JSONResponse:
     """Submit a diagram to run the multi-agent validation pipeline.
     
@@ -184,12 +186,18 @@ async def create_review(
         else:
             llm_client = LLMClient.create_mock(response="[]")
 
+    from common.config import load_config
+    pack_ids = [p.strip() for p in rule_pack_ids.split(",") if p.strip()] if rule_pack_ids else None
+    parsed_custom_rules = json.loads(custom_rules) if custom_rules else None
+    config = load_config(pack_ids=pack_ids, custom_rules=parsed_custom_rules)
+
     graph = build_graph()
     initial: ArchGuardState = {
         "input_path": tmp_path,
         "diagram_path": tmp_path, # Backward compatibility
         "compliance_profile": compliance_profile or "default",
         "llm_client": llm_client,
+        "config": config,
         "canonical_model": None,
         "findings": [], # Backward compatibility
         "all_findings": [],

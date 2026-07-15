@@ -137,11 +137,58 @@ class Config:
         return rules
 
 
-def load_config(project_root: Optional[Path] = None) -> Config:
+def list_available_rule_packs(project_root: Optional[Path] = None) -> List[Dict[str, str]]:
+    """List rule packs present under rule_packs/ (id, name, description) for UI selection."""
+    root = project_root or _find_project_root()
+    rule_packs_dir = root / "rule_packs"
+    packs = []
+    if not rule_packs_dir.exists():
+        return packs
+    for pack_dir in sorted(rule_packs_dir.iterdir()):
+        manifest_path = pack_dir / "manifest.yaml"
+        if manifest_path.exists():
+            manifest = _load_yaml(manifest_path)
+            packs.append({
+                "pack_id": pack_dir.name,
+                "name": manifest.get("name", pack_dir.name),
+                "description": manifest.get("description", ""),
+            })
+    return packs
+
+
+def _load_rule_pack(root: Path, pack_id: str) -> RulePack:
+    pack_dir = root / "rule_packs" / pack_id
+    manifest_path = pack_dir / "manifest.yaml"
+    if not manifest_path.exists():
+        raise RulePackError(f"Rule pack manifest not found: {manifest_path}")
+    manifest = _load_yaml(manifest_path)
+    rules: List[Dict[str, Any]] = []
+    for rule_file in manifest.get("rule_files", []):
+        rule_path = pack_dir / rule_file
+        rule_data = _load_yaml(rule_path)
+        for rule in rule_data.get("rules", []):
+            rule = dict(rule)
+            rule["_pillar"] = rule_data.get("pillar", "")
+            rule["_pack_full_id"] = rule_data.get("pack_id", pack_id)
+            rules.append(rule)
+    return RulePack(pack_id=pack_id, manifest=manifest, rules=rules)
+
+
+def load_config(
+    project_root: Optional[Path] = None,
+    pack_ids: Optional[List[str]] = None,
+    custom_rules: Optional[List[Dict[str, Any]]] = None,
+) -> Config:
     """Load all configuration from disk.
 
     Args:
         project_root: Override the project root path (useful in tests).
+        pack_ids: Override which rule packs to load (defaults to settings.yaml's list).
+            Lets a caller (e.g. the Streamlit UI) pick compliance packs like HIPAA/RBI
+            per run instead of only the packs configured statically.
+        custom_rules: Extra ad-hoc rule dicts (same schema as a rule_packs/*/*.yaml
+            entry) to run alongside the selected packs, e.g. user-authored policies
+            from the UI. Loaded as a synthetic "custom" pack.
     """
     root = project_root or _find_project_root()
 
@@ -151,23 +198,16 @@ def load_config(project_root: Optional[Path] = None) -> Config:
     weights_path = root / settings.weights_file
     weights = WeightsConfig(_load_yaml(weights_path))
 
-    rule_packs_dir = root / "rule_packs"
-    rule_packs: List[RulePack] = []
-    for pack_id in settings.rule_pack_ids:
-        pack_dir = rule_packs_dir / pack_id
-        manifest_path = pack_dir / "manifest.yaml"
-        if not manifest_path.exists():
-            raise RulePackError(f"Rule pack manifest not found: {manifest_path}")
-        manifest = _load_yaml(manifest_path)
-        rules: List[Dict[str, Any]] = []
-        for rule_file in manifest.get("rule_files", []):
-            rule_path = pack_dir / rule_file
-            rule_data = _load_yaml(rule_path)
-            for rule in rule_data.get("rules", []):
-                rule = dict(rule)
-                rule["_pillar"] = rule_data.get("pillar", "")
-                rule["_pack_full_id"] = rule_data.get("pack_id", pack_id)
-                rules.append(rule)
-        rule_packs.append(RulePack(pack_id=pack_id, manifest=manifest, rules=rules))
+    selected_pack_ids = pack_ids if pack_ids is not None else settings.rule_pack_ids
+    rule_packs: List[RulePack] = [_load_rule_pack(root, pid) for pid in selected_pack_ids]
+
+    if custom_rules:
+        rules = []
+        for rule in custom_rules:
+            rule = dict(rule)
+            rule["_pillar"] = rule.get("_pillar", "custom")
+            rule["_pack_full_id"] = "custom"
+            rules.append(rule)
+        rule_packs.append(RulePack(pack_id="custom", manifest={"pack_id": "custom", "name": "Custom Policies"}, rules=rules))
 
     return Config(settings=settings, weights=weights, rule_packs=rule_packs)

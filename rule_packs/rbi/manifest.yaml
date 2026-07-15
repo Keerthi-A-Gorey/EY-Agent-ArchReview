@@ -1,0 +1,11 @@
+pack_id: rbi
+version: "2026.05"
+name: "RBI Cyber Security Framework"
+description: >
+  Rule pack covering RBI's Cyber Security Framework for Banks / NBFCs
+  (encryption, access control, network segmentation controls).
+pillars:
+  - compliance
+rule_files:
+  - security.yaml
+framework_url: "https://www.rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=10435"

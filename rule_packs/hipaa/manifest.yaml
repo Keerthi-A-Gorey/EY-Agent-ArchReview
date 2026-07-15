@@ -1,0 +1,11 @@
+pack_id: hipaa
+version: "2026.05"
+name: "HIPAA Security Rule"
+description: >
+  Rule pack covering the HIPAA Security Rule technical safeguards
+  (45 CFR §164.312) for architectures handling PHI.
+pillars:
+  - compliance
+rule_files:
+  - security.yaml
+framework_url: "https://www.hhs.gov/hipaa/for-professionals/security/index.html"

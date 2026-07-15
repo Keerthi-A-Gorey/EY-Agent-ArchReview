@@ -1,0 +1,75 @@
+pack_id: rbi.security
+version: "2026.05"
+pillar: compliance
+framework: "RBI Cyber Security Framework"
+rules:
+  - id: RBI-CSF-DATA-01
+    title: "Customer data stores must not be publicly accessible"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: public_exposure
+    check_node_types: [datastore, storage]
+    condition: "must be false"
+    evidence_template: "Node {node_id} ({label}) holding customer data has public_exposure={value}"
+    recommendation: "Disable public accessibility on any datastore/storage holding customer or transaction data. Restrict access to the private network only."
+    reference: "RBI Cyber Security Framework — Network/Data Security"
+    controls: ["RBI-CSF-DATA-01"]
+
+  - id: RBI-CSF-ENC-01
+    title: "Customer data at rest must be encrypted"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: encryption_at_rest
+    check_node_types: [datastore, storage]
+    condition: "must be true"
+    evidence_template: "Node {node_id} ({label}) has encryption_at_rest={value}"
+    recommendation: "Enable encryption at rest on all datastores/storage holding customer or transaction data."
+    reference: "RBI Cyber Security Framework — Encryption of Data"
+    controls: ["RBI-CSF-ENC-01"]
+
+  - id: RBI-CSF-ENC-02
+    title: "Customer data in transit must be encrypted"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: encryption_in_transit
+    check_edge_types: [all]
+    condition: "must be true"
+    evidence_template: "Edge {edge_id} ({source} → {target}) has encryption_in_transit={value}"
+    recommendation: "Enforce TLS on every connection that may carry customer or transaction data."
+    reference: "RBI Cyber Security Framework — Encryption of Data"
+    controls: ["RBI-CSF-ENC-02"]
+
+  - id: RBI-CSF-NET-01
+    title: "No direct internet path to a customer data store"
+    severity: CRITICAL
+    check_type: deterministic
+    check_attribute: internet_to_datastore
+    condition: "internet must not connect directly to datastore"
+    evidence_template: "Direct internet path to customer data store: {source} → {target}"
+    recommendation: "Remove the direct internet→database path; route through an authenticated, monitored application tier (defense in depth / network segmentation)."
+    reference: "RBI Cyber Security Framework — Network Segmentation"
+    controls: ["RBI-CSF-NET-01"]
+
+  - id: RBI-CSF-ACC-01
+    title: "Compute accessing customer data must have a scoped IAM role"
+    severity: HIGH
+    check_type: deterministic
+    check_attribute: iam_role
+    check_node_types: [compute]
+    condition: "must not be null"
+    evidence_template: "Node {node_id} ({label}) has no IAM role — access cannot be individually attributed"
+    recommendation: "Assign a scoped IAM role to every compute resource accessing customer data instead of shared/static credentials."
+    reference: "RBI Cyber Security Framework — Access Control"
+    controls: ["RBI-CSF-ACC-01"]
+
+  - id: RBI-CSF-NET-02
+    title: "Customer data stores must sit inside a defined network boundary"
+    severity: HIGH
+    check_type: deterministic
+    check_attribute: boundary_membership
+    check_node_types: [datastore]
+    condition: "must be within a boundary"
+    evidence_template: "Node {node_id} ({label}) is not inside any network boundary (VPC/subnet)"
+    recommendation: "Place customer data stores inside a segmented VPC/subnet boundary."
+    reference: "RBI Cyber Security Framework — Network Segmentation"
+    controls: ["RBI-CSF-NET-02"]

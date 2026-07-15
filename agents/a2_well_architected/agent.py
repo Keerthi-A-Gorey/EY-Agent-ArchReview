@@ -8,6 +8,7 @@ from typing import Any, Dict, List
 from agents.base import Agent
 from agents.a2_well_architected.checks import run_deterministic_checks
 from agents.a2_well_architected.prompts.waf_review import WAF_LLM_REVIEW_PROMPT
+from agents.a2_well_architected.prompts.custom_policy_review import CUSTOM_POLICY_REVIEW_PROMPT
 from parser.canonical.model import CanonicalModel
 from common.types import Finding, Severity
 
@@ -46,6 +47,14 @@ class A2WellArchitectedAgent(Agent):
             llm_findings = self._run_llm_checks(model, rules, findings, llm_client)
             findings.extend(llm_findings)
             logger.info("A2 LLM checks added %d findings", len(llm_findings))
+
+            # 3. Free-text custom policies — evaluated by the LLM since they
+            # aren't expressed in terms of the fixed check_attribute vocabulary.
+            custom_policy_rules = [r for r in rules if r.get("check_type") == "llm_custom"]
+            if custom_policy_rules:
+                custom_findings = self._run_custom_policy_checks(model, custom_policy_rules, llm_client)
+                findings.extend(custom_findings)
+                logger.info("A2 custom policy checks added %d findings", len(custom_findings))
 
         # Tag all findings with this agent
         for f in findings:
@@ -93,5 +102,54 @@ class A2WellArchitectedAgent(Agent):
                 findings.append(f)
         except Exception as exc:
             logger.warning("A2 LLM review failed: %s", exc)
+
+        return findings
+
+    def _run_custom_policy_checks(
+        self,
+        model: CanonicalModel,
+        rules: List[Dict[str, Any]],
+        llm_client: Any,
+    ) -> List[Finding]:
+        """Evaluate free-text user-authored policies against the model via the LLM."""
+        findings: List[Finding] = []
+        try:
+            policies = [
+                {"id": r.get("id"), "title": r.get("title"), "policy_text": r.get("policy_text", "")}
+                for r in rules
+            ]
+            prompt = CUSTOM_POLICY_REVIEW_PROMPT.format(
+                policies_json=json.dumps(policies, indent=2),
+                model_json=json.dumps(model.to_dict(), indent=2),
+            )
+            response = llm_client.complete(prompt, max_tokens=2000)
+            violations = json.loads(response)
+            rules_by_id = {r.get("id"): r for r in rules}
+
+            for v in violations:
+                rule = rules_by_id.get(v.get("policy_id"))
+                if not rule:
+                    continue
+                sev_str = rule.get("severity", "MEDIUM")
+                try:
+                    sev = Severity(sev_str)
+                except ValueError:
+                    sev = Severity.MEDIUM
+
+                findings.append(Finding(
+                    title=rule.get("title", "Custom policy violation"),
+                    severity=sev,
+                    category="custom",
+                    affected_components=v.get("affected_components", []),
+                    controls=rule.get("controls", [rule.get("id")]),
+                    evidence=v.get("evidence", ""),
+                    recommendation=rule.get("recommendation", ""),
+                    rule_pack="custom",
+                    rule_id=rule.get("id", "CUSTOM"),
+                    source_agent=self.agent_id,
+                    confidence=0.75,
+                ))
+        except Exception as exc:
+            logger.warning("A2 custom policy review failed: %s", exc)
 
         return findings
