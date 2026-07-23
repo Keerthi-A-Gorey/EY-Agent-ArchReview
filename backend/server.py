@@ -256,6 +256,9 @@ async def create_review(
     if "findings" not in serialised:
         serialised["findings"] = []
 
+    if "canonical_model" in result and result["canonical_model"] is not None:
+        serialised["architecture"] = result["canonical_model"].to_dict() if hasattr(result["canonical_model"], "to_dict") else result["canonical_model"]
+
     # Save to backward compatible in-memory store
     serialised["review_id"] = review_id
     _reviews[review_id] = serialised

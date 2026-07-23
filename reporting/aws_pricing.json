@@ -1,0 +1,321 @@
+{
+  "provider": "AWS",
+  "region": "us-east-1",
+  "currency": "USD",
+
+  "services": {
+    "EC2": {
+      "service_type": "compute",
+      "default_sku": "t3.micro",
+      "pricing": {
+        "hourly": 0.0104,
+        "monthly": 7.59
+      }
+    },
+
+    "Lambda": {
+      "service_type": "serverless",
+      "pricing": {
+        "per_1m_requests": 0.20,
+        "per_gb_second": 0.000016667
+      }
+    },
+
+    "ECS": {
+      "service_type": "containers",
+      "pricing": {
+        "monthly": 25
+      }
+    },
+
+    "EKS": {
+      "service_type": "kubernetes",
+      "pricing": {
+        "cluster_monthly": 73
+      }
+    },
+
+    "Fargate": {
+      "service_type": "containers",
+      "pricing": {
+        "vcpu_hour": 0.04048,
+        "memory_gb_hour": 0.004445
+      }
+    },
+
+    "RDS": {
+      "service_type": "database",
+      "default_sku": "db.t3.micro",
+      "pricing": {
+        "hourly": 0.021,
+        "monthly": 15.33
+      }
+    },
+
+    "Aurora": {
+      "service_type": "database",
+      "pricing": {
+        "instance_hour": 0.08
+      }
+    },
+
+    "DynamoDB": {
+      "service_type": "nosql",
+      "pricing": {
+        "storage_per_gb_month": 0.25,
+        "read_million": 0.25,
+        "write_million": 1.25
+      }
+    },
+
+    "Redshift": {
+      "service_type": "analytics",
+      "pricing": {
+        "monthly": 180
+      }
+    },
+
+    "ElastiCache": {
+      "service_type": "cache",
+      "pricing": {
+        "monthly": 17
+      }
+    },
+
+    "S3": {
+      "service_type": "storage",
+      "pricing": {
+        "storage_per_gb_month": 0.023,
+        "put_1000": 0.005,
+        "get_1000": 0.0004
+      }
+    },
+
+    "EBS": {
+      "service_type": "storage",
+      "pricing": {
+        "gp3_per_gb_month": 0.08
+      }
+    },
+
+    "EFS": {
+      "service_type": "storage",
+      "pricing": {
+        "per_gb_month": 0.30
+      }
+    },
+
+    "FSx": {
+      "service_type": "storage",
+      "pricing": {
+        "monthly": 120
+      }
+    },
+
+    "CloudFront": {
+      "service_type": "cdn",
+      "pricing": {
+        "per_gb": 0.085
+      }
+    },
+
+    "API Gateway": {
+      "service_type": "api",
+      "pricing": {
+        "per_million_requests": 3.50
+      }
+    },
+
+    "Application Load Balancer": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.0225
+      }
+    },
+
+    "Network Load Balancer": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.0225
+      }
+    },
+
+    "Route53": {
+      "service_type": "dns",
+      "pricing": {
+        "hosted_zone_month": 0.50,
+        "million_queries": 0.40
+      }
+    },
+
+    "CloudWatch": {
+      "service_type": "monitoring",
+      "pricing": {
+        "metric_month": 0.30,
+        "log_gb_ingested": 0.50
+      }
+    },
+
+    "SNS": {
+      "service_type": "messaging",
+      "pricing": {
+        "million_requests": 0.50
+      }
+    },
+
+    "SQS": {
+      "service_type": "messaging",
+      "pricing": {
+        "million_requests": 0.40
+      }
+    },
+
+    "EventBridge": {
+      "service_type": "events",
+      "pricing": {
+        "million_events": 1.00
+      }
+    },
+
+    "Step Functions": {
+      "service_type": "workflow",
+      "pricing": {
+        "1000_transitions": 0.025
+      }
+    },
+
+    "Secrets Manager": {
+      "service_type": "security",
+      "pricing": {
+        "secret_month": 0.40
+      }
+    },
+
+    "KMS": {
+      "service_type": "security",
+      "pricing": {
+        "key_month": 1.00,
+        "10000_requests": 0.03
+      }
+    },
+
+    "Cognito": {
+      "service_type": "identity",
+      "pricing": {
+        "monthly": 0
+      }
+    },
+
+    "CodeBuild": {
+      "service_type": "devops",
+      "pricing": {
+        "build_minute": 0.005
+      }
+    },
+
+    "CodePipeline": {
+      "service_type": "devops",
+      "pricing": {
+        "pipeline_month": 1.00
+      }
+    },
+
+    "CloudFormation": {
+      "service_type": "iac",
+      "pricing": {
+        "monthly": 0
+      }
+    },
+
+    "Glue": {
+      "service_type": "etl",
+      "pricing": {
+        "dpu_hour": 0.44
+      }
+    },
+
+    "Athena": {
+      "service_type": "analytics",
+      "pricing": {
+        "per_tb_scanned": 5.00
+      }
+    },
+
+    "EMR": {
+      "service_type": "analytics",
+      "pricing": {
+        "monthly": 100
+      }
+    },
+
+    "OpenSearch": {
+      "service_type": "search",
+      "pricing": {
+        "monthly": 60
+      }
+    },
+
+    "Bedrock": {
+      "service_type": "genai",
+      "pricing": {
+        "model_pricing": "varies"
+      }
+    },
+
+    "SageMaker": {
+      "service_type": "ml",
+      "pricing": {
+        "notebook_hour": 0.05
+      }
+    },
+
+    "Textract": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_pages": 1.50
+      }
+    },
+
+    "Rekognition": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_images": 1.00
+      }
+    },
+
+    "Comprehend": {
+      "service_type": "nlp",
+      "pricing": {
+        "100_units": 0.10
+      }
+    },
+
+    "SES": {
+      "service_type": "email",
+      "pricing": {
+        "1000_emails": 0.10
+      }
+    },
+
+    "Elastic IP": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.005
+      }
+    },
+
+    "NAT Gateway": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.045
+      }
+    },
+
+    "VPN Gateway": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.05
+      }
+    }
+  }
+}

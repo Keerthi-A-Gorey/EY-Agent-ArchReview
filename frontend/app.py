@@ -29,6 +29,7 @@ from orchestrator.graph import build_graph
 from orchestrator.state import ArchGuardState
 from llm.client import LLMClient
 from tracking.comparison.comparator import ArchitectureComparator
+from reporting.cost_estimator import build_cost_report
 
 # Setup logging
 logging.basicConfig(level=logging.INFO)
@@ -275,6 +276,68 @@ def render_error_page(error_type: str, details: str = ""):
 
 # \u2500\u2500 API HELPERS \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
+def render_cost_comparison(result: dict):
+    st.subheader("Cloud Cost Comparison")
+    st.caption("Estimate deployment cost across AWS, Azure, and GCP using the discovered architecture components and expected user load.")
+
+    architecture_payload = result.get("architecture") or {}
+    if not isinstance(architecture_payload, dict):
+        architecture_payload = {}
+
+    if not architecture_payload.get("nodes"):
+        st.info("Cost comparison will appear once the review includes a parsed component list.")
+        return
+
+    estimated_users = st.number_input("Estimated number of users", min_value=1, value=1000, step=1000)
+    cost_report = build_cost_report(architecture_payload, int(estimated_users))
+
+    provider_rows = []
+    for cloud in ("aws", "azure", "gcp"):
+        monthly = cost_report["monthly_costs"][cloud]["total"]
+        yearly = cost_report["yearly_costs"][cloud]["total"]
+        provider_rows.append({"Cloud": cloud.upper(), "Monthly": monthly, "Yearly": yearly})
+
+    comparison_df = pd.DataFrame(provider_rows)
+    cols = st.columns(3)
+    for idx, cloud in enumerate(("aws", "azure", "gcp")):
+        with cols[idx]:
+            monthly = cost_report["monthly_costs"][cloud]["total"]
+            yearly = cost_report["yearly_costs"][cloud]["total"]
+            st.metric(label=f"{cloud.upper()} Monthly", value=f"${monthly:,.0f}", delta=f"${yearly:,.0f}/yr")
+
+    st.dataframe(
+        comparison_df.assign(
+            Monthly=comparison_df["Monthly"].map(lambda v: f"${v:,.0f}"),
+            Yearly=comparison_df["Yearly"].map(lambda v: f"${v:,.0f}"),
+        ),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    cheapest = min(provider_rows, key=lambda row: row["Yearly"])
+    st.success(f"Most cost-efficient option for this workload: {cheapest['Cloud']} with an estimated yearly cost of ${cheapest['Yearly']:,.0f}.")
+
+    with st.expander("Component-level breakdown"):
+        for cloud in ("aws", "azure", "gcp"):
+            st.markdown(f"**{cloud.upper()}**")
+            breakdown = cost_report["monthly_costs"][cloud]["components"]
+            if breakdown:
+                breakdown_df = pd.DataFrame(breakdown)
+                st.dataframe(
+                    breakdown_df.assign(
+                        Monthly=breakdown_df["monthly"].map(lambda v: f"${v:,.0f}"),
+                        Yearly=breakdown_df["yearly"].map(lambda v: f"${v:,.0f}"),
+                    ),
+                    use_container_width=True,
+                    hide_index=True,
+                )
+            else:
+                st.write("No component breakdown available.")
+
+    st.info(cost_report["multi_cloud_strategy"]["summary"])
+    st.caption(cost_report["multi_cloud_strategy"]["approach"])
+
+
 def api_request(method: str, path: str, **kwargs) -> httpx.Response:
     url = f"{BACKEND_URL}{path}"
     try:
@@ -448,6 +511,9 @@ def run_review_local(diagram_bytes: bytes, filename: str) -> dict:
             
     if "findings" not in serialised:
         serialised["findings"] = []
+
+    if "canonical_model" in result and result["canonical_model"] is not None:
+        serialised["architecture"] = result["canonical_model"].to_dict() if hasattr(result["canonical_model"], "to_dict") else result["canonical_model"]
         
     return serialised
 
@@ -1008,6 +1074,8 @@ try:
                         if rec:
                             st.info(f"**Recommendation:** {rec}")
                         
+            st.divider()
+            render_cost_comparison(result)
             st.divider()
             with st.expander("Raw JSON Report payload"):
                 st.markdown(format_json_html(result), unsafe_allow_html=True)

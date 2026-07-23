@@ -1,0 +1,316 @@
+{
+  "provider": "Google Cloud",
+  "region": "us-central1",
+  "currency": "USD",
+
+  "services": {
+
+    "Compute Engine": {
+      "service_type": "compute",
+      "default_sku": "e2-micro",
+      "pricing": {
+        "hourly": 0.0098,
+        "monthly": 7.15
+      }
+    },
+
+    "Cloud Run": {
+      "service_type": "serverless",
+      "pricing": {
+        "per_million_requests": 0.40,
+        "per_vcpu_second": 0.000024,
+        "per_gb_second": 0.0000025
+      }
+    },
+
+    "Cloud Functions": {
+      "service_type": "serverless",
+      "pricing": {
+        "per_million_requests": 0.40,
+        "per_gb_second": 0.0000025
+      }
+    },
+
+    "GKE": {
+      "service_type": "kubernetes",
+      "pricing": {
+        "cluster_monthly": 72
+      }
+    },
+
+    "Cloud SQL": {
+      "service_type": "database",
+      "default_sku": "db-f1-micro",
+      "pricing": {
+        "monthly": 14
+      }
+    },
+
+    "AlloyDB": {
+      "service_type": "database",
+      "pricing": {
+        "monthly": 65
+      }
+    },
+
+    "Firestore": {
+      "service_type": "nosql",
+      "pricing": {
+        "storage_per_gb_month": 0.18,
+        "100000_reads": 0.06,
+        "100000_writes": 0.18
+      }
+    },
+
+    "Bigtable": {
+      "service_type": "nosql",
+      "pricing": {
+        "monthly": 60
+      }
+    },
+
+    "Memorystore": {
+      "service_type": "cache",
+      "pricing": {
+        "monthly": 16
+      }
+    },
+
+    "BigQuery": {
+      "service_type": "analytics",
+      "pricing": {
+        "per_tb_query": 5.00,
+        "storage_per_gb_month": 0.02
+      }
+    },
+
+    "Cloud Storage": {
+      "service_type": "storage",
+      "pricing": {
+        "storage_per_gb_month": 0.020,
+        "class_a_1000": 0.05,
+        "class_b_1000": 0.004
+      }
+    },
+
+    "Persistent Disk": {
+      "service_type": "storage",
+      "pricing": {
+        "ssd_per_gb_month": 0.17,
+        "standard_per_gb_month": 0.04
+      }
+    },
+
+    "Filestore": {
+      "service_type": "storage",
+      "pricing": {
+        "per_gb_month": 0.30
+      }
+    },
+
+    "Cloud CDN": {
+      "service_type": "cdn",
+      "pricing": {
+        "per_gb": 0.08
+      }
+    },
+
+    "API Gateway": {
+      "service_type": "api",
+      "pricing": {
+        "per_million_requests": 3.00
+      }
+    },
+
+    "Cloud Load Balancing": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.025
+      }
+    },
+
+    "Cloud DNS": {
+      "service_type": "dns",
+      "pricing": {
+        "zone_month": 0.20,
+        "million_queries": 0.40
+      }
+    },
+
+    "Cloud Armor": {
+      "service_type": "security",
+      "pricing": {
+        "monthly": 5
+      }
+    },
+
+    "Cloud Logging": {
+      "service_type": "monitoring",
+      "pricing": {
+        "per_gb": 0.50
+      }
+    },
+
+    "Cloud Monitoring": {
+      "service_type": "monitoring",
+      "pricing": {
+        "metric_month": 0.30
+      }
+    },
+
+    "Pub/Sub": {
+      "service_type": "messaging",
+      "pricing": {
+        "per_gb": 40
+      }
+    },
+
+    "Cloud Tasks": {
+      "service_type": "messaging",
+      "pricing": {
+        "million_requests": 0.40
+      }
+    },
+
+    "Eventarc": {
+      "service_type": "events",
+      "pricing": {
+        "million_events": 0.60
+      }
+    },
+
+    "Workflows": {
+      "service_type": "workflow",
+      "pricing": {
+        "1000_steps": 0.025
+      }
+    },
+
+    "Secret Manager": {
+      "service_type": "security",
+      "pricing": {
+        "secret_month": 0.06,
+        "10000_operations": 0.03
+      }
+    },
+
+    "Cloud KMS": {
+      "service_type": "security",
+      "pricing": {
+        "key_month": 1.00
+      }
+    },
+
+    "Identity Platform": {
+      "service_type": "identity",
+      "pricing": {
+        "monthly": 0
+      }
+    },
+
+    "Artifact Registry": {
+      "service_type": "containers",
+      "pricing": {
+        "storage_per_gb_month": 0.10
+      }
+    },
+
+    "Cloud Build": {
+      "service_type": "devops",
+      "pricing": {
+        "build_minute": 0.003
+      }
+    },
+
+    "Dataflow": {
+      "service_type": "etl",
+      "pricing": {
+        "worker_hour": 0.10
+      }
+    },
+
+    "Dataproc": {
+      "service_type": "analytics",
+      "pricing": {
+        "monthly": 95
+      }
+    },
+
+    "Vertex AI": {
+      "service_type": "ml",
+      "pricing": {
+        "training_hour": 0.05
+      }
+    },
+
+    "Gemini API": {
+      "service_type": "genai",
+      "pricing": {
+        "model_pricing": "varies"
+      }
+    },
+
+    "Vision AI": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_images": 1.50
+      }
+    },
+
+    "Document AI": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_pages": 1.50
+      }
+    },
+
+    "Speech-to-Text": {
+      "service_type": "ai",
+      "pricing": {
+        "hour_audio": 1.44
+      }
+    },
+
+    "Translation API": {
+      "service_type": "nlp",
+      "pricing": {
+        "million_characters": 20
+      }
+    },
+
+    "Cloud Composer": {
+      "service_type": "workflow",
+      "pricing": {
+        "monthly": 300
+      }
+    },
+
+    "Cloud Scheduler": {
+      "service_type": "automation",
+      "pricing": {
+        "job_month": 0.10
+      }
+    },
+
+    "Cloud NAT": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.045
+      }
+    },
+
+    "Cloud VPN": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.05
+      }
+    },
+
+    "Interconnect": {
+      "service_type": "network",
+      "pricing": {
+        "monthly": 55
+      }
+    }
+  }
+}

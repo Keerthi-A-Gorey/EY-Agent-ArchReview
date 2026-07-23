@@ -1,0 +1,316 @@
+{
+  "provider": "Azure",
+  "region": "East US",
+  "currency": "USD",
+
+  "services": {
+
+    "Virtual Machine": {
+      "service_type": "compute",
+      "default_sku": "B1s",
+      "pricing": {
+        "hourly": 0.012,
+        "monthly": 8.76
+      }
+    },
+
+    "Azure Functions": {
+      "service_type": "serverless",
+      "pricing": {
+        "per_1m_requests": 0.20,
+        "per_gb_second": 0.000016
+      }
+    },
+
+    "Container Apps": {
+      "service_type": "containers",
+      "pricing": {
+        "monthly": 20
+      }
+    },
+
+    "AKS": {
+      "service_type": "kubernetes",
+      "pricing": {
+        "cluster_monthly": 72
+      }
+    },
+
+    "Azure SQL Database": {
+      "service_type": "database",
+      "default_sku": "Basic",
+      "pricing": {
+        "monthly": 15
+      }
+    },
+
+    "Azure Database for PostgreSQL": {
+      "service_type": "database",
+      "pricing": {
+        "monthly": 30
+      }
+    },
+
+    "Azure Database for MySQL": {
+      "service_type": "database",
+      "pricing": {
+        "monthly": 28
+      }
+    },
+
+    "Cosmos DB": {
+      "service_type": "nosql",
+      "pricing": {
+        "storage_per_gb_month": 0.25,
+        "request_units_million": 0.30
+      }
+    },
+
+    "Redis Cache": {
+      "service_type": "cache",
+      "pricing": {
+        "monthly": 18
+      }
+    },
+
+    "Synapse Analytics": {
+      "service_type": "analytics",
+      "pricing": {
+        "monthly": 200
+      }
+    },
+
+    "Blob Storage": {
+      "service_type": "storage",
+      "pricing": {
+        "storage_per_gb_month": 0.0208,
+        "write_10000": 0.055,
+        "read_10000": 0.004
+      }
+    },
+
+    "Managed Disk": {
+      "service_type": "storage",
+      "pricing": {
+        "premium_per_gb_month": 0.12
+      }
+    },
+
+    "Azure Files": {
+      "service_type": "storage",
+      "pricing": {
+        "per_gb_month": 0.06
+      }
+    },
+
+    "Data Lake Storage": {
+      "service_type": "storage",
+      "pricing": {
+        "per_gb_month": 0.023
+      }
+    },
+
+    "Azure CDN": {
+      "service_type": "cdn",
+      "pricing": {
+        "per_gb": 0.081
+      }
+    },
+
+    "Front Door": {
+      "service_type": "cdn",
+      "pricing": {
+        "monthly": 35
+      }
+    },
+
+    "API Management": {
+      "service_type": "api",
+      "pricing": {
+        "monthly": 48
+      }
+    },
+
+    "Load Balancer": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.025
+      }
+    },
+
+    "Application Gateway": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.022
+      }
+    },
+
+    "Virtual Network": {
+      "service_type": "network",
+      "pricing": {
+        "monthly": 0
+      }
+    },
+
+    "Azure DNS": {
+      "service_type": "dns",
+      "pricing": {
+        "hosted_zone_month": 0.50
+      }
+    },
+
+    "Monitor": {
+      "service_type": "monitoring",
+      "pricing": {
+        "log_gb": 0.50
+      }
+    },
+
+    "Log Analytics": {
+      "service_type": "monitoring",
+      "pricing": {
+        "per_gb": 2.30
+      }
+    },
+
+    "Service Bus": {
+      "service_type": "messaging",
+      "pricing": {
+        "monthly": 10
+      }
+    },
+
+    "Event Grid": {
+      "service_type": "events",
+      "pricing": {
+        "million_operations": 0.60
+      }
+    },
+
+    "Event Hubs": {
+      "service_type": "streaming",
+      "pricing": {
+        "monthly": 22
+      }
+    },
+
+    "Logic Apps": {
+      "service_type": "workflow",
+      "pricing": {
+        "1000_actions": 0.025
+      }
+    },
+
+    "Key Vault": {
+      "service_type": "security",
+      "pricing": {
+        "10000_operations": 0.03
+      }
+    },
+
+    "Microsoft Entra ID": {
+      "service_type": "identity",
+      "pricing": {
+        "monthly": 0
+      }
+    },
+
+    "DevOps Pipelines": {
+      "service_type": "devops",
+      "pricing": {
+        "parallel_job_month": 40
+      }
+    },
+
+    "Container Registry": {
+      "service_type": "containers",
+      "pricing": {
+        "monthly": 5
+      }
+    },
+
+    "Data Factory": {
+      "service_type": "etl",
+      "pricing": {
+        "pipeline_hour": 1.00
+      }
+    },
+
+    "HDInsight": {
+      "service_type": "analytics",
+      "pricing": {
+        "monthly": 110
+      }
+    },
+
+    "Cognitive Services": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_transactions": 1.00
+      }
+    },
+
+    "Azure OpenAI": {
+      "service_type": "genai",
+      "pricing": {
+        "model_pricing": "varies"
+      }
+    },
+
+    "Machine Learning": {
+      "service_type": "ml",
+      "pricing": {
+        "compute_hour": 0.05
+      }
+    },
+
+    "Form Recognizer": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_pages": 1.50
+      }
+    },
+
+    "Computer Vision": {
+      "service_type": "ai",
+      "pricing": {
+        "1000_images": 1.00
+      }
+    },
+
+    "Translator": {
+      "service_type": "nlp",
+      "pricing": {
+        "million_characters": 10
+      }
+    },
+
+    "Communication Services": {
+      "service_type": "communication",
+      "pricing": {
+        "1000_messages": 0.75
+      }
+    },
+
+    "VPN Gateway": {
+      "service_type": "network",
+      "pricing": {
+        "hourly": 0.05
+      }
+    },
+
+    "ExpressRoute": {
+      "service_type": "network",
+      "pricing": {
+        "monthly": 55
+      }
+    },
+
+    "Firewall": {
+      "service_type": "security",
+      "pricing": {
+        "hourly": 0.40
+      }
+    }
+  }
+}
